@@ -1,0 +1,124 @@
+# Chess Game in Python
+# Created by: Muhammad Huzaifa Nisar 32
+
+import tkinter as tk
+from tkinter import messagebox
+
+# Chess pieces using Unicode symbols
+pieces = {
+    "r": "♜", "n": "♞", "b": "♝", "q": "♛",
+    "k": "♚", "p": "♟",
+    "R": "♖", "N": "♘", "B": "♗", "Q": "♕",
+    "K": "♔", "P": "♙"
+}
+
+# Initial Chess Board
+board = [
+    ["r","n","b","q","k","b","n","r"],
+    ["p","p","p","p","p","p","p","p"],
+    ["","","","","","","",""],
+    ["","","","","","","",""],
+    ["","","","","","","",""],
+    ["","","","","","","",""],
+    ["P","P","P","P","P","P","P","P"],
+    ["R","N","B","Q","K","B","N","R"]
+]
+
+selected = None
+current_player = "White"
+
+# Create Window
+root = tk.Tk()
+root.title("Chess Game")
+
+buttons = []
+
+def is_white(piece):
+    return piece.isupper()
+
+def is_black(piece):
+    return piece.islower()
+
+def update_board():
+    for r in range(8):
+        for c in range(8):
+            piece = board[r][c]
+
+            if piece:
+                buttons[r][c]["text"] = pieces[piece]
+            else:
+                buttons[r][c]["text"] = ""
+
+def valid_move(sr, sc, er, ec):
+    piece = board[sr][sc]
+
+    if piece == "":
+        return False
+
+    target = board[er][ec]
+
+    if piece.isupper() and target != "" and target.isupper():
+        return False
+
+    if piece.islower() and target != "" and target.islower():
+        return False
+
+    return True
+
+def click(row, col):
+    global selected, current_player
+
+    if selected is None:
+        piece = board[row][col]
+
+        if piece == "":
+            return
+
+        if current_player == "White" and not is_white(piece):
+            return
+
+        if current_player == "Black" and not is_black(piece):
+            return
+
+        selected = (row, col)
+
+    else:
+        sr, sc = selected
+
+        if valid_move(sr, sc, row, col):
+            board[row][col] = board[sr][sc]
+            board[sr][sc] = ""
+
+            current_player = (
+                "Black" if current_player == "White"
+                else "White"
+            )
+
+        selected = None
+        update_board()
+
+# Create Board Buttons
+for r in range(8):
+    row_buttons = []
+
+    for c in range(8):
+        color = "#F0D9B5" if (r + c) % 2 == 0 else "#B58863"
+
+        btn = tk.Button(
+            root,
+            width=4,
+            height=2,
+            font=("Arial", 24),
+            bg=color,
+            command=lambda r=r, c=c: click(r, c)
+        )
+
+        btn.grid(row=r, column=c)
+
+        row_buttons.append(btn)
+
+    buttons.append(row_buttons)
+
+update_board()
+
+root.mainloop()
